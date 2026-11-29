@@ -9,6 +9,7 @@ todo:
   - five: make use of the term REGEX
   - six: examples from pronom.nationalarchives.gov.uk where helpful
   - seven: check for references of ffdev.info.
+  - eight: add gzip (and to ffdev.info)
 ---
 
 # PRONOM signature development guide
@@ -151,13 +152,20 @@ PRONOM signatures work from an offset at one of three positions:
 beginning of the file
 * EOF: End Of File - the signature sequence starts at, or near the end
 of the file
-* Var: Variable - the signature sequence may be found anywhere within the file
+* VAR: Variable - the signature sequence may be found anywhere within the file
 * Offset - the position, relative to the BOF, or EOF, where the sequence
 begins. 0 is default, meaning no offset. Since an offset of 0 means
 ‘starting from the first byte’, an offset of 4 means ‘starting from the
 5th byte’, or ‘after the 4th byte’
 * Maximum Offset \- A further offset, relative to the initial Offset value
 described above. The default is 0, meaning no further possible offset.
+
+In PRONOM/DROID XML (below) BOF, EOF, and VAR are encoded in the "reference"
+attribute as:
+
+* `BOFoffset`
+* `EOFoffset`
+* `Variable` or left blank. i.e. without a `reference` attribute.
 
 ### Position examples
 
@@ -207,9 +215,9 @@ semantics. A few basic examples are provided below:
 
 | Bytestream | Sequence | Plain-language description |
 | :---- | :---- | :---- |
-| 00 | {n} | ... |
-| 00 | {n} | ... |
-| 00 | {n} | ... |
+| 00FFFE000001020000FFFF | `00(FFFE\|FFFF)0000{2}0000FFFF` | Look for 00 at the beginning of the sequence; then find either FFFE or FFFF; look for 0000 followed by two bytes of any value; the sequence then ends with 0000FFFF |
+| 007f454c46020101000000 | `00{6}[01:09]000000` | Look for 00 at the beginning of the sequence; then six bytes of any value; look for a byte value within the lexical/numerical range 01 and 09 inclusive; the sequence then ends with 000000 |
+| 000003000000474e550017 | `0000??000000{2-6}0017` | Look for 0000 at the beginning of the sequence followed by a single byte of any value; look for 000000 followed by two to six bytes of any value; the sequence ends with 0017 |
 
 ## PRONOM signature files
 
@@ -414,19 +422,27 @@ The following templates are provided to get you started.
 <!-- Remember to increment the version number, e.g. use a UNIX Timestamp -->
 <FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1788527087" DateCreated="2026-09-03T12:22:45">
  <InternalSignatureCollection>
-  <InternalSignature ID="4" Specificity="Specific">
-   <ByteSequence Reference="BOFoffset" Sequence="FFFFFF" MinOffset="0" MaxOffset="0" />
-   <!-- OPTIONAL: Additional sequences -->
-   <ByteSequence Reference="EOFoffset" Sequence="FFFFFF" MinOffset="0" MaxOffset="0" />
+  <!-- YOUR SIGNATURE BYTE SEQUENCES GO HERE IN AN INTERNAL SIGNATURE BLOCK -->
+  <!-- YOUR SIGNATURE BYTE SEQUENCES GO HERE IN AN INTERNAL SIGNATURE BLOCK -->
+  <!-- YOUR SIGNATURE BYTE SEQUENCES GO HERE IN AN INTERNAL SIGNATURE BLOCK -->
+  <!--
+  <InternalSignature ID="1" Specificity="Specific">
+   <ByteSequence Reference="" Sequence="" MinOffset="" MaxOffset="" />
+   <!- OPTIONAL: Additional sequences -!>
+   <ByteSequence Reference="" Sequence="" MinOffset="" MaxOffset="" />
   </InternalSignature>
+  -->
  </InternalSignatureCollection>
  <FileFormatCollection>
-  <!-- YOUR SIGNATURE'S METADATA GOES BELOW HERE -->
-  <!-- YOUR SIGNATURE'S METADATA GOES BELOW HERE -->
-  <!-- YOUR SIGNATURE'S METADATA GOES BELOW HERE -->
-  <FileFormat ID="1" Name="Development Signature Template" PUID="dev/1" Version="1.0" MIMEType="application/octet-stream">
+  <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK -->
+  <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK -->
+  <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK -->
+  <!--
+  <FileFormat ID="1" Name="" PUID="dev/1" Version="" MIMEType="">
+   <InternalSignatureID>1</InternalSignatureID>
    <Extension>ext</Extension>
   </FileFormat>
+  -->
  </FileFormatCollection>
 </FFSignatureFile>
 ```
@@ -443,27 +459,36 @@ standard signature file.
   <ContainerSignature Id="1" ContainerType="OLE2">
    <Description>Container description</Description>
    <Files>
+    <!-- YOUR IDENTIFICATION DATA GOES IN A FILE BLOCK WITH OPTIONAL BYTE SEQUENCES -->
+    <!-- YOUR IDENTIFICATION DATA GOES IN A FILE BLOCK WITH OPTIONAL BYTE SEQUENCES -->
+    <!-- YOUR IDENTIFICATION DATA GOES IN A FILE BLOCK WITH OPTIONAL BYTE SEQUENCES -->
+    <!--
     <File>
      <Path>path/to/file</Path>
      <BinarySignatures>
       <InternalSignatureCollection>
        <InternalSignature ID="1">
-        <ByteSequence Reference="BOFoffset">
-         <SubSequence Position="1" SubSeqMinOffset="0" SubSeqMaxOffset="0">
-          <Sequence>1122</Sequence>
-         </SubSequence>
-        </ByteSequence>
+        <ByteSequence Reference="" Sequence="" MinOffset="" MaxOffset="" />
        </InternalSignature>
       </InternalSignatureCollection>
      </BinarySignatures>
     </File>
+    -->
    </Files>
   </ContainerSignature>
  </ContainerSignatures>
  <FileFormatMappings>
+  <!-- YOUR SIGNATURE'S MAPPING GOES IN A FILE FORMAT MAPPING BLOCK WITH PUID MATCHING THE STANDARD SIGNATURE FILE -->
+  <!-- YOUR SIGNATURE'S MAPPING GOES IN A FILE FORMAT MAPPING BLOCK WITH PUID MATCHING THE STANDARD SIGNATURE FILE -->
+  <!-- YOUR SIGNATURE'S MAPPING GOES IN A FILE FORMAT MAPPING BLOCK WITH PUID MATCHING THE STANDARD SIGNATURE FILE -->
+  <!--
   <FileFormatMapping signatureId="1" Puid="dev/1"></FileFormatMapping>
+  -->
  </FileFormatMappings>
  <TriggerPuids>
+  <!-- THERE IS NO NEED TO MODIFY THE TRIGGER PUIDS -->
+  <!-- THERE IS NO NEED TO MODIFY THE TRIGGER PUIDS -->
+  <!-- THERE IS NO NEED TO MODIFY THE TRIGGER PUIDS -->
   <TriggerPuid ContainerType="OLE2" Puid="fmt/111"></TriggerPuid>
   <TriggerPuid ContainerType="ZIP" Puid="fmt/189"></TriggerPuid>
   <TriggerPuid ContainerType="ZIP" Puid="x-fmt/263"></TriggerPuid>
@@ -477,23 +502,34 @@ standard signature file.
 <?xml version="1.0" encoding="UTF-8"?>
 <FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1788527087" DateCreated="2026-09-03T12:22:45">
  <InternalSignatureCollection>
+  <!-- ZIP Format (x-fmt/263) byte sequences -->
   <InternalSignature ID="2" Specificity="Specific">
    <ByteSequence Reference="BOFoffset" Sequence="504B0304" MinOffset="0" MaxOffset="4" />
    <ByteSequence Reference="EOFoffset" Sequence="504B01" MinOffset="61" MaxOffset="65565" />
    <ByteSequence Reference="EOFoffset" Sequence="504B0506" MinOffset="0" MaxOffset="65535" />
   </InternalSignature>
+  <!-- Microsoft 00XML (fmt/189) byte sequences -->
   <InternalSignature ID="3" Specificity="Specific">
    <ByteSequence Reference="BOFoffset" Sequence="504B0304" MinOffset="0" MaxOffset="0" />
    <ByteSequence Reference="BOFoffset" Sequence="5B436F6E74656E745F54797065735D2E786D6C20A2" MinOffset="4" MaxOffset="30" />
    <ByteSequence Reference="EOFoffset" Sequence="504B0102" MinOffset="0" MaxOffset="65535" />
    <ByteSequence Reference="EOFoffset" Sequence="504B0506" MinOffset="0" MaxOffset="65535" />
   </InternalSignature>
+  <!-- OLE2 (fmt/111) byte sequences -->
   <InternalSignature ID="4" Specificity="Specific">
    <ByteSequence Reference="BOFoffset" Sequence="D0CF11E0A1B11AE1" MinOffset="0" MaxOffset="0" />
    <ByteSequence Reference="BOFoffset" Sequence="FEFF" MinOffset="0" MaxOffset="20" />
   </InternalSignature>
  </InternalSignatureCollection>
  <FileFormatCollection>
+  <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK PUID MATCHING THAT OF THE CONTAINER FILE -->
+  <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK PUID MATCHING THAT OF THE CONTAINER FILE -->
+  <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK PUID MATCHING THAT OF THE CONTAINER FILE -->
+  <!--
+  <FileFormat ID="1" Name="Development Signature" PUID="dev/1" Version="1.0" MIMEType="application/octet-stream">
+   <Extension>ext</Extension>
+  </FileFormat>
+  -->
   <FileFormat ID="2" Name="ZIP Format" PUID="x-fmt/263" Version="" MIMEType="application/zip">
    <InternalSignatureID>2</InternalSignatureID>
    <Extension>zip</Extension>
@@ -503,12 +539,6 @@ standard signature file.
   </FileFormat>
   <FileFormat ID="4" Name="OLE2 Compound Document Format" PUID="fmt/111" Version="" MIMEType="application/octet-stream">
    <InternalSignatureID>4</InternalSignatureID>
-  </FileFormat>
-  <!-- YOUR SIGNATURE'S METADATA GOES BELOW HERE -->
-  <!-- YOUR SIGNATURE'S METADATA GOES BELOW HERE -->
-  <!-- YOUR SIGNATURE'S METADATA GOES BELOW HERE -->
-  <FileFormat ID="1" Name="Development Signature" PUID="dev/1" Version="1.0" MIMEType="application/octet-stream">
-   <Extension>ext</Extension>
   </FileFormat>
  </FileFormatCollection>
 </FFSignatureFile>
@@ -528,7 +558,7 @@ Here is a real-world signature example taken from PRONOM:
 * Maximum Offset: 65536
 * Value: FFD9
 
-[fmt/42 - JPEG 1.00](https://www.nationalarchives.gov.uk/PRONOM/fmt/42)
+[fmt/42 - JPEG 1.00](https://pronom.nationalarchives.gov.uk/fmt/42)
 
 #### Process
 
@@ -548,6 +578,8 @@ Here is a real-world signature example taken from PRONOM:
 </File>
 </Files>
 </ContainerSignature>
+
+https://pronom.nationalarchives.gov.uk/fmt/1777
 
 2.
 
@@ -570,6 +602,8 @@ Here is a real-world signature example taken from PRONOM:
 </File>
 </Files>
 </ContainerSignature>
+
+https://pronom.nationalarchives.gov.uk/fmt/998
 
 #### Process
 
@@ -643,6 +677,15 @@ e.g. `(0D|0A|0D0A)`
 * create
 * implement
 
+## Searching for a signature
+
+For deeper reading on the signature development process take a look at our
+iPRES workshop,
+[Searching for a Signature a File Format Identification Workshop][search-1].
+And the workshop's [additional resources][add-1].
+
+[search-1]: https://ffdev-info.github.io/searching-for-a-signature/
+[add-1]: https://ffdev-info.github.io/searching-for-a-signature/additional.html
 
 ## Glossary
 
@@ -652,6 +695,7 @@ File format identification tool, e.g. DROID Siegfried, FIDO
 File format signature
 gzip
 literal
+puid
 ole2
 regex / regular expression
 semantics
