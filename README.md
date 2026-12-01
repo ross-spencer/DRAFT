@@ -806,10 +806,12 @@ And the workshop's [additional resources][add-1].
 
 binary
 bytes
+false-positive / synonym collision
 File format identification tool, e.g. DROID Siegfried, FIDO
 File format signature
 gzip
 literal
+priority
 puid
 ole2
 regex / regular expression
