@@ -10,6 +10,7 @@ todo:
   - six: examples from pronom.nationalarchives.gov.uk where helpful
   - seven: check for references of ffdev.info.
   - eight: add gzip (and to ffdev.info)
+  - ten: xml lint all xml
 ---
 
 # PRONOM signature development guide
@@ -86,7 +87,7 @@ byte sequences in those files and then match them against metadata
 records describing specific file formats.
 
 Container signatures are more specialized, and if something is a
-container file type, such as ZIP, OLE2, or GZip, they can describe
+container file type, such as ZIP, OLE2, or GZIP, they can describe
 a set of rules for interrogating the files and directories within those
 containers and optionally matching them against a standard signature,
 and then a metadata record describing a specific file format.
@@ -273,7 +274,8 @@ byte sequences as PRONOM regex. See: [fmt/95 on GitHub][fmt-95].
 
 [fmt-95]: https://github.com/nationalarchives/pronom/blob/fc9cb4b2620cb2624eacac382bae602f69156b4a/signatures/fmt/95.json#L32-L80
 
-The following table describes the rest of the XML file in more detail.
+The following table describes the primary elements of the XML file in more
+detail.
 
 | Type    | Name                          | Relations                              | Cardinality                                                                                                                                                                                       |                        |
 |---------|-------------------------------|----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------|
@@ -281,6 +283,18 @@ The following table describes the rest of the XML file in more detail.
 | Element | `InternalSignature`           | Child of `InternalSignatureCollection` | Describes sets of sequences specific to a PRONOM record and describes an internal ID to enable a mapping between `InternalSignature` and `FileFormat`                                             | Cardinality: 1 to many |
 | Element | `FileFormatCollection`        | Child of **`FFSignatureFile`**         | A collection of descriptive metadata blocks, for each PUID described in PRONOM that also has a file format extension or a standard signature                                                      | Cardinality: 1         |
 | Element | `FileFormat`                  | Child of `FileFormatCollection`        | Describes format name, PUID, extension. Child elements map this format record to an `InternalSignature`; optionally lists priorities over or under another identifier to prevent falst-positives. | Cardinality: 1 to many |
+
+Additional elements in the `<FileFormat>` section help tools link metadata
+back to signatures, and provide mechanisms for resolving conflicts which
+are commonly known as false-positives, e.g. a less-precise identification,
+e.g. identifying XML over, or _as well ass_ Scalable Vector Graphics (SVG)
+which is written in XML.
+
+| Type    | Name                                          | Relations                                                                                                                                              | Cardinality                                                                                                                                                                                       |                        |
+|---------|-----------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------|
+| Element | `InternalSignatureID` | Child of `FileFormat` | Conneects file format metadata to internal signatures                                                                                                  | Cardinality: repeatable |
+| Element | `Extension` | Child of `FileFormat`           | Provides extension metadata about a file format for "extension-only" identification                                                                    | Cardinality: repeatable |
+| Element | `HasPriorityOverFileFormatID`                 | Child of `FileFormat` | Instructs tools to return this identification over another where it has to make a choice, uses `FileFormat ID` to resolve this | Cardinality: repeatable |
 
 In XML this looks as follows:
 
@@ -548,7 +562,8 @@ standard signature file.
 
 ### Standard signature example
 
-Here is a real-world signature example taken from PRONOM:
+Here is a real-world signature example taken from PRONOM, described without
+a signature file's structure (JPEG 1.00)[fmt/42 - JPEG 1.00]:
 
 * Position type: Absolute from BOF
 * Offset: 0
@@ -557,19 +572,77 @@ Here is a real-world signature example taken from PRONOM:
 * Offset: 0
 * Maximum Offset: 65536
 * Value: FFD9
+* Priority over Raw JPEG Stream (fmt/41)
 
-[fmt/42 - JPEG 1.00](https://pronom.nationalarchives.gov.uk/fmt/42)
+[fmt/42 - JPEG 1.00]: https://pronom.nationalarchives.gov.uk/fmt/42
 
-#### Process
+And described as a signature file:
 
-1. add to …
-2. add to…
-3.
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1796111285" DateCreated="2026-09-03T12:22:45">
+ <InternalSignatureCollection>
+    <InternalSignature ID="66" Specificity="Specific">
+        <ByteSequence Reference="BOFoffset" Sequence="FFD8FFE0????4A464946000100[00:02]"/>
+        <ByteSequence Reference="EOFoffset" Sequence="FFD9{0-65536}"/>
+    </InternalSignature>
+ </InternalSignatureCollection>
+ <FileFormatCollection>
+    <FileFormat ID="667" MIMEType="image/jpeg" Name="JPEG File Interchange Format" PUID="fmt/42" Version="1.00">
+        <InternalSignatureID>66</InternalSignatureID>
+        <Extension>jfi</Extension>
+        <Extension>jfif</Extension>
+        <Extension>jif</Extension>
+        <Extension>jpe</Extension>
+        <Extension>jpeg</Extension>
+        <Extension>jpg</Extension>
+        <HasPriorityOverFileFormatID>670</HasPriorityOverFileFormatID>
+    </FileFormat>
+ </FileFormatCollection>
+</FFSignatureFile>
+```
 
 ### Container signature examples
 
-1)
+ZIP and OLE2 are included below but the mechanism is the same for either. For
+GZIP, just ensure that there is an `<InternalSignature>` and corresponding
+`<ByteSequence>` and remove the `<Path></Path>` elements within
+the `<File>` description.
 
+#### Container example one
+
+* Position type: Absolute from BOF
+* Offset: 0
+* Value: `FFD8FFE0{2}4A464946000100(00|01|02)`
+* Position type: Absolute from EOF
+* Offset: 0
+* Maximum Offset: 65536
+* Value: FFD9
+* Priority over Raw JPEG Stream (fmt/41)
+
+[fmt/1777 - SIARD 2.2]: https://pronom.nationalarchives.gov.uk/fmt/1777
+
+Standard signatrue file with trigger metadata and global identification
+metadata for SIARD:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1796111285" DateCreated="2026-09-03T12:22:45">
+ <InternalSignatureCollection></InternalSignatureCollection>
+ <FileFormatCollection>
+        <FileFormat ID="2627" Name="SIARD (Software-Independent Archiving of Relational Databases)" PUID="fmt/1777" Version="2.2">
+            <Extension>siard</Extension>
+        </FileFormat>
+ </FileFormatCollection>
+</FFSignatureFile>
+```
+
+Container signature file for SIARD:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ContainerSignatureMapping SchemaVersion="1.0" SignatureVersion="1">
+ <ContainerSignatures>
 <ContainerSignature ContainerType="ZIP" Id="31030">
 <Description>SIARD 2.2</Description>
 <Files>
@@ -578,38 +651,80 @@ Here is a real-world signature example taken from PRONOM:
 </File>
 </Files>
 </ContainerSignature>
+ </ContainerSignatures>
+ <FileFormatMappings>
+    <!--  SIARD - Software-Independent Archiving of Relational Databases v2.2(ZIP)-->
+    <FileFormatMapping Puid="fmt/1777" signatureId="31030"/>
+ </FileFormatMappings>
+ <TriggerPuids>
+  <TriggerPuid ContainerType="OLE2" Puid="fmt/111"></TriggerPuid>
+  <TriggerPuid ContainerType="ZIP" Puid="fmt/189"></TriggerPuid>
+  <TriggerPuid ContainerType="ZIP" Puid="x-fmt/263"></TriggerPuid>
+ </TriggerPuids>
+</ContainerSignatureMapping>
+```
 
-https://pronom.nationalarchives.gov.uk/fmt/1777
+### Container example two
 
-2.
+* Position type: Absolute from BOF
+* Offset: 0
+* Value: `FFD8FFE0{2}4A464946000100(00|01|02)`
+* Position type: Absolute from EOF
+* Offset: 0
+* Maximum Offset: 65536
+* Value: FFD9
+* Priority over Raw JPEG Stream (fmt/41)
 
-<ContainerSignature Id="32000" ContainerType="ZIP">
-<Description>Open Raster Image Format</Description>
-<Files>
-<File>
-<Path>mimetype</Path>
-<BinarySignatures>
-<InternalSignatureCollection>
-<InternalSignature ID="32000">
-<ByteSequence Reference="BOFoffset">
-<SubSequence Position="0" SubSeqMinOffset="0" SubSeqMaxOffset="0">
-<Sequence>'image/openraster'</Sequence>
-</SubSequence>
-</ByteSequence>
-</InternalSignature>
-</InternalSignatureCollection>
-</BinarySignatures>
-</File>
-</Files>
-</ContainerSignature>
+[TODO]: https://pronom.nationalarchives.gov.uk/fmt/59
 
-https://pronom.nationalarchives.gov.uk/fmt/998
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1796111285" DateCreated="2026-09-03T12:22:45">
+ <InternalSignatureCollection></InternalSignatureCollection>
+ <FileFormatCollection>
+        <FileFormat ID="682" MIMEType="application/vnd.ms-excel" Name="Microsoft Excel 5.0/95 Workbook (xls)" PUID="fmt/59" Version="5/95">
+            <Extension>xls</Extension>
+            <Extension>xlw</Extension>
+            <HasPriorityOverFileFormatID>767</HasPriorityOverFileFormatID>
+        </FileFormat>
+ </FileFormatCollection>
+</FFSignatureFile>
 
-#### Process
+```
 
-1. add to standard sig…
-2. add to …
-3.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ContainerSignatureMapping SchemaVersion="1.0" SignatureVersion="1">
+ <ContainerSignatures>
+    <ContainerSignature ContainerType="OLE2" Id="2000">
+      <Description>Microsoft Excel 5.0/95 OLE2</Description>
+      <Files>
+        <File>
+          <Path>Book</Path>
+          <BinarySignatures>
+            <InternalSignatureCollection>
+              <InternalSignature ID="2000">
+                <ByteSequence Reference="BOFoffset" Sequence="0908*00050500"/>
+              </InternalSignature>
+            </InternalSignatureCollection>
+          </BinarySignatures>
+        </File>
+      </Files>
+    </ContainerSignature>
+ </ContainerSignatures>
+ <FileFormatMappings>
+    <!-- Microsoft Excel 5.0/95 (OLE2)-->
+    <FileFormatMapping Puid="fmt/59" signatureId="2000"/>
+ </FileFormatMappings>
+ <TriggerPuids>
+  <TriggerPuid ContainerType="OLE2" Puid="fmt/111"></TriggerPuid>
+  <TriggerPuid ContainerType="ZIP" Puid="fmt/189"></TriggerPuid>
+  <TriggerPuid ContainerType="ZIP" Puid="x-fmt/263"></TriggerPuid>
+ </TriggerPuids>
+</ContainerSignatureMapping>
+
+```
 
 ## Use in DROID
 
