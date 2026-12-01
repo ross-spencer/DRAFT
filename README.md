@@ -11,6 +11,10 @@ todo:
   - seven: check for references of ffdev.info.
   - eight: add gzip (and to ffdev.info)
   - ten: xml lint all xml
+credits:
+  - tnafrancesca <45238841+tnafrancesca@users.noreply.github.com>
+  - David Clipsham <dclipsham@gmail.com>
+  - Tyler Thorsted <t.thorsted@gmail.com>
 ---
 
 # PRONOM signature development guide
@@ -303,45 +307,45 @@ In XML this looks as follows:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Signature file namespace and metadata is important but none so more as
-     the version here which helps DROID to list signature files in its
-     graphical user interface.
+ the version here which helps DROID to list signature files in its
+ graphical user interface.
 -->
 <FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1788527087" DateCreated="2026-09-03T12:22:45">
-  <!-- Section 1: InternalSignatureCollection contains 1..* internal signatures
-       associated with a file format.
-  -->
-  <InternalSignatureCollection>
-    <InternalSignature ID="1">
-      <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
-      <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
-    </InternalSignature>
-    <InternalSignature ID="2">
-      <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
-      <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
-    </InternalSignature>
-    <InternalSignature ID="3">
-      <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
-    </InternalSignature>
-  </InternalSignatureCollection>
-  <!-- Section 2: FileFormatCollection contains 1..* file format metadata
-       sections and mappings to internal signatures with priorities, and
-       file format extensions.
-  -->
-  <FileFormatCollection>
-    <FileFormat ID="1" Name="FILE FORMAT NAME" PUID="CUSTOM/PUID" Version="V0" MIMEType="application/octet-stream">
-      <InternalSignatureID>1</InternalSignatureID>
-      <InternalSignatureID>2</InternalSignatureID>
-      <Extension>ext</Extension>
-    </FileFormat>
-    <FileFormat ID="3" Name="FILE FORMAT NAME" PUID="CUSTOM/PUID" Version="V1" MIMEType="application/octet-stream">
-      <InternalSignatureID>3</InternalSignatureID>
-      <Extension>ext</Extension>
-      <!-- A priority means that this record is selected by DROID if a file
-           is also moatched to one it has a priority over.
-      -->
-      <HasPriorityOverFileFormatID>1</HasPriorityOverFileFormatID>
-    </FileFormat>
-  </FileFormatCollection>
+ <!-- Section 1: InternalSignatureCollection contains 1..* internal signatures
+  associated with a file format.
+ -->
+ <InternalSignatureCollection>
+  <InternalSignature ID="1">
+   <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
+   <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
+  </InternalSignature>
+  <InternalSignature ID="2">
+   <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
+   <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
+  </InternalSignature>
+  <InternalSignature ID="3">
+   <ByteSequence Reference="BOFoffset" Sequence="" MinOffset="" MaxOffset=""/>
+  </InternalSignature>
+ </InternalSignatureCollection>
+ <!-- Section 2: FileFormatCollection contains 1..* file format metadata
+  sections and mappings to internal signatures with priorities, and
+  file format extensions.
+ -->
+ <FileFormatCollection>
+  <FileFormat ID="1" Name="FILE FORMAT NAME" PUID="CUSTOM/PUID" Version="V0" MIMEType="application/octet-stream">
+   <InternalSignatureID>1</InternalSignatureID>
+   <InternalSignatureID>2</InternalSignatureID>
+   <Extension>ext</Extension>
+  </FileFormat>
+  <FileFormat ID="3" Name="FILE FORMAT NAME" PUID="CUSTOM/PUID" Version="V1" MIMEType="application/octet-stream">
+   <InternalSignatureID>3</InternalSignatureID>
+   <Extension>ext</Extension>
+   <!-- A priority means that this record is selected by DROID if a file
+    is also moatched to one it has a priority over.
+   -->
+   <HasPriorityOverFileFormatID>1</HasPriorityOverFileFormatID>
+  </FileFormat>
+ </FileFormatCollection>
 </FFSignatureFile>
 ```
 
@@ -377,8 +381,8 @@ In XML this looks as follows:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <ContainerSignatureMapping SchemaVersion="1.0" SignatureVersion="1">
-  <!-- Section 1: ContainerSignatures contains qll the information needed
-       to navigate container file structures and identigy files and folders.
+ <!-- Section 1: ContainerSignatures contains qll the information needed
+  to navigate container file structures and identigy files and folders.
  -->
  <ContainerSignatures>
   <ContainerSignature Id="1" ContainerType="OLE2">
@@ -386,11 +390,11 @@ In XML this looks as follows:
    <Files>
     <File>
      <!-- Path can be a file, or a directory (directories must be terminated
-          with a forward slash `/`
+      with a forward slash `/`
      -->
      <Path>path/to/file</Path>
      <!-- Each file can be matched using DROID's primary standard signature
-          mechanism. We do this here.
+      mechanism. We do this here.
      -->
      <BinarySignatures>
       <InternalSignatureCollection>
@@ -403,14 +407,14 @@ In XML this looks as follows:
    </Files>
   </ContainerSignature>
  </ContainerSignatures>
-  <!-- Section 2: FileFormatMapping maps signatures above to a PRONOM
-       unique identifier (PUID).
+ <!-- Section 2: FileFormatMapping maps signatures above to a PRONOM
+  unique identifier (PUID).
  -->
  <FileFormatMappings>
   <FileFormatMapping signatureId="1" Puid="dev/1"></FileFormatMapping>
  </FileFormatMappings>
-  <!-- Section 3: Describes PUIDs that are matched by DROID to trigger
-       container level identification.
+ <!-- Section 3: Describes PUIDs that are matched by DROID to trigger
+  container level identification.
  -->
  <TriggerPuids>
   <TriggerPuid ContainerType="OLE2" Puid="fmt/111"></TriggerPuid>
@@ -540,9 +544,9 @@ standard signature file.
   <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK PUID MATCHING THAT OF THE CONTAINER FILE -->
   <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK PUID MATCHING THAT OF THE CONTAINER FILE -->
   <!--
-  <FileFormat ID="1" Name="Development Signature" PUID="dev/1" Version="1.0" MIMEType="application/octet-stream">
+   <FileFormat ID="1" Name="Development Signature" PUID="dev/1" Version="1.0" MIMEType="application/octet-stream">
    <Extension>ext</Extension>
-  </FileFormat>
+   </FileFormat>
   -->
   <FileFormat ID="2" Name="ZIP Format" PUID="x-fmt/263" Version="" MIMEType="application/zip">
    <InternalSignatureID>2</InternalSignatureID>
@@ -563,8 +567,9 @@ standard signature file.
 ### Standard signature example
 
 Here is a real-world signature example taken from PRONOM, described without
-a signature file's structure (JPEG 1.00)[fmt/42 - JPEG 1.00]:
+a signature file's structure:
 
+* [JPEG 1.00][fmt/42 - JPEG 1.00]
 * Position type: Absolute from BOF
 * Offset: 0
 * Value: `FFD8FFE0{2}4A464946000100(00|01|02)`
@@ -582,22 +587,22 @@ And described as a signature file:
 <?xml version="1.0" encoding="UTF-8"?>
 <FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1796111285" DateCreated="2026-09-03T12:22:45">
  <InternalSignatureCollection>
-    <InternalSignature ID="66" Specificity="Specific">
-        <ByteSequence Reference="BOFoffset" Sequence="FFD8FFE0????4A464946000100[00:02]"/>
-        <ByteSequence Reference="EOFoffset" Sequence="FFD9{0-65536}"/>
-    </InternalSignature>
+  <InternalSignature ID="66" Specificity="Specific">
+   <ByteSequence Reference="BOFoffset" Sequence="FFD8FFE0????4A464946000100[00:02]"/>
+   <ByteSequence Reference="EOFoffset" Sequence="FFD9{0-65536}"/>
+  </InternalSignature>
  </InternalSignatureCollection>
  <FileFormatCollection>
-    <FileFormat ID="667" MIMEType="image/jpeg" Name="JPEG File Interchange Format" PUID="fmt/42" Version="1.00">
-        <InternalSignatureID>66</InternalSignatureID>
-        <Extension>jfi</Extension>
-        <Extension>jfif</Extension>
-        <Extension>jif</Extension>
-        <Extension>jpe</Extension>
-        <Extension>jpeg</Extension>
-        <Extension>jpg</Extension>
-        <HasPriorityOverFileFormatID>670</HasPriorityOverFileFormatID>
-    </FileFormat>
+  <FileFormat ID="667" MIMEType="image/jpeg" Name="JPEG File Interchange Format" PUID="fmt/42" Version="1.00">
+   <InternalSignatureID>66</InternalSignatureID>
+   <Extension>jfi</Extension>
+   <Extension>jfif</Extension>
+   <Extension>jif</Extension>
+   <Extension>jpe</Extension>
+   <Extension>jpeg</Extension>
+   <Extension>jpg</Extension>
+   <HasPriorityOverFileFormatID>670</HasPriorityOverFileFormatID>
+  </FileFormat>
  </FileFormatCollection>
 </FFSignatureFile>
 ```
@@ -611,6 +616,7 @@ the `<File>` description.
 
 #### Container example one
 
+* [SIARD 2.2][fmt/1777 - SIARD 2.2]
 * Position type: Absolute from BOF
 * Offset: 0
 * Value: `FFD8FFE0{2}4A464946000100(00|01|02)`
@@ -622,7 +628,15 @@ the `<File>` description.
 
 [fmt/1777 - SIARD 2.2]: https://pronom.nationalarchives.gov.uk/fmt/1777
 
-Standard signatrue file with trigger metadata and global identification
+```
+   <Description>SIARD 2.2</Description>
+   <Files>
+    <File>
+     <Path>header/siardversion/2.2/</Path>
+    </File>
+```
+
+Standard signature file with trigger metadata and identification
 metadata for SIARD:
 
 ```xml
@@ -630,9 +644,9 @@ metadata for SIARD:
 <FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1796111285" DateCreated="2026-09-03T12:22:45">
  <InternalSignatureCollection></InternalSignatureCollection>
  <FileFormatCollection>
-        <FileFormat ID="2627" Name="SIARD (Software-Independent Archiving of Relational Databases)" PUID="fmt/1777" Version="2.2">
-            <Extension>siard</Extension>
-        </FileFormat>
+  <FileFormat ID="2627" Name="SIARD (Software-Independent Archiving of Relational Databases)" PUID="fmt/1777" Version="2.2">
+   <Extension>siard</Extension>
+  </FileFormat>
  </FileFormatCollection>
 </FFSignatureFile>
 ```
@@ -643,18 +657,18 @@ Container signature file for SIARD:
 <?xml version="1.0" encoding="UTF-8"?>
 <ContainerSignatureMapping SchemaVersion="1.0" SignatureVersion="1">
  <ContainerSignatures>
-<ContainerSignature ContainerType="ZIP" Id="31030">
-<Description>SIARD 2.2</Description>
-<Files>
-<File>
-<Path>header/siardversion/2.2/</Path>
-</File>
-</Files>
-</ContainerSignature>
+  <ContainerSignature ContainerType="ZIP" Id="31030">
+   <Description>SIARD 2.2</Description>
+   <Files>
+    <File>
+     <Path>header/siardversion/2.2/</Path>
+    </File>
+   </Files>
+  </ContainerSignature>
  </ContainerSignatures>
  <FileFormatMappings>
-    <!--  SIARD - Software-Independent Archiving of Relational Databases v2.2(ZIP)-->
-    <FileFormatMapping Puid="fmt/1777" signatureId="31030"/>
+  <!--  SIARD - Software-Independent Archiving of Relational Databases v2.2(ZIP)-->
+  <FileFormatMapping Puid="fmt/1777" signatureId="31030"/>
  </FileFormatMappings>
  <TriggerPuids>
   <TriggerPuid ContainerType="OLE2" Puid="fmt/111"></TriggerPuid>
@@ -666,6 +680,7 @@ Container signature file for SIARD:
 
 ### Container example two
 
+* [Excel 5.0/95][fmt/59 - Excel 5.0/95]
 * Position type: Absolute from BOF
 * Offset: 0
 * Value: `FFD8FFE0{2}4A464946000100(00|01|02)`
@@ -675,47 +690,61 @@ Container signature file for SIARD:
 * Value: FFD9
 * Priority over Raw JPEG Stream (fmt/41)
 
-[TODO]: https://pronom.nationalarchives.gov.uk/fmt/59
+[fmt/59 - Excel 5.0/95]: https://pronom.nationalarchives.gov.uk/fmt/59
+
+```
+  <File>
+     <Path>Book</Path>
+     <BinarySignatures>
+      <InternalSignatureCollection>
+       <InternalSignature ID="2000">
+        <ByteSequence Reference="BOFoffset" Sequence="0908*00050500"/>
+       </InternalSignature>
+```
+
+Standard signature file with trigger metadata and identification
+metadata for Microsoft Excel 5.0/95:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <FFSignatureFile xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile" Version="1796111285" DateCreated="2026-09-03T12:22:45">
  <InternalSignatureCollection></InternalSignatureCollection>
  <FileFormatCollection>
-        <FileFormat ID="682" MIMEType="application/vnd.ms-excel" Name="Microsoft Excel 5.0/95 Workbook (xls)" PUID="fmt/59" Version="5/95">
-            <Extension>xls</Extension>
-            <Extension>xlw</Extension>
-            <HasPriorityOverFileFormatID>767</HasPriorityOverFileFormatID>
-        </FileFormat>
+  <FileFormat ID="682" MIMEType="application/vnd.ms-excel" Name="Microsoft Excel 5.0/95 Workbook (xls)" PUID="fmt/59" Version="5/95">
+   <Extension>xls</Extension>
+   <Extension>xlw</Extension>
+   <HasPriorityOverFileFormatID>767</HasPriorityOverFileFormatID>
+  </FileFormat>
  </FileFormatCollection>
 </FFSignatureFile>
 
 ```
 
+Container signature file for Microsoft Excel 5.0/85:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <ContainerSignatureMapping SchemaVersion="1.0" SignatureVersion="1">
  <ContainerSignatures>
-    <ContainerSignature ContainerType="OLE2" Id="2000">
-      <Description>Microsoft Excel 5.0/95 OLE2</Description>
-      <Files>
-        <File>
-          <Path>Book</Path>
-          <BinarySignatures>
-            <InternalSignatureCollection>
-              <InternalSignature ID="2000">
-                <ByteSequence Reference="BOFoffset" Sequence="0908*00050500"/>
-              </InternalSignature>
-            </InternalSignatureCollection>
-          </BinarySignatures>
-        </File>
-      </Files>
-    </ContainerSignature>
+  <ContainerSignature ContainerType="OLE2" Id="2000">
+   <Description>Microsoft Excel 5.0/95 OLE2</Description>
+   <Files>
+    <File>
+     <Path>Book</Path>
+     <BinarySignatures>
+      <InternalSignatureCollection>
+       <InternalSignature ID="2000">
+        <ByteSequence Reference="BOFoffset" Sequence="0908*00050500"/>
+       </InternalSignature>
+      </InternalSignatureCollection>
+     </BinarySignatures>
+    </File>
+   </Files>
+  </ContainerSignature>
  </ContainerSignatures>
  <FileFormatMappings>
-    <!-- Microsoft Excel 5.0/95 (OLE2)-->
-    <FileFormatMapping Puid="fmt/59" signatureId="2000"/>
+  <!-- Microsoft Excel 5.0/95 (OLE2)-->
+  <FileFormatMapping Puid="fmt/59" signatureId="2000"/>
  </FileFormatMappings>
  <TriggerPuids>
   <TriggerPuid ContainerType="OLE2" Puid="fmt/111"></TriggerPuid>
