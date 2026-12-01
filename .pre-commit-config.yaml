@@ -17,8 +17,8 @@ repos:
   hooks:
     - id: codespell
       args: [-I, .codespellignore]
-#exclude: |
-#    (?x)(
-#        ^samples/|
-#        ^docs/
-#    )
+exclude: |
+    (?x)(
+        ^samples/|
+        ^complete-examples/
+    )
