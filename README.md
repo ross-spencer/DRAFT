@@ -2,10 +2,6 @@
 progress:
   - first draft up to `### Standard signature files`
 todo:
-  - one: does container description override the signature file?
-  - two: test new format signatures, especially for container sig.
-  - three: test min max offset...
-  - four: add example PRONOM signautres with plain-text semantics
   - five: make use of the term REGEX
   - six: examples from pronom.nationalarchives.gov.uk where helpful
   - seven: check for references of ffdev.info.
@@ -114,6 +110,9 @@ increasingly complex and nuanced pieces of software.
 PRONOM uses a language which has a syntax. This syntax describes "file format
 sequences" and the syntax is limited to a strict definition. The syntax is a
 form of regular expression (regex) which is a method for identifying patterns.
+
+> **NB.** _A useful spoken shortcut is to refer to PRONOM signatures as using
+> PRONOM regular expression syntax, or PRONOM regex._
 
 ## Semantics
 
@@ -302,7 +301,7 @@ which is written in XML.
 
 In XML this looks as follows:
 
-> **NB.** XML comments are used to provide further description.
+> **NB.** _XML comments are used to provide further description._
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -376,7 +375,7 @@ following table:
 
 In XML this looks as follows:
 
-> **NB.** XML comments are used to provide further description.
+> **NB.** _XML comments are used to provide further description._
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -423,6 +422,11 @@ In XML this looks as follows:
  </TriggerPuids>
 </ContainerSignatureMapping>
 ```
+
+> **NB.** _DROID and Siegfried always treat the standard signature file as
+> the primary source of match metadata, i.e. Format Name and Version.
+> The container signature file completes the link to that information
+> so that it can be returned._
 
 ## Templates for DROID
 
@@ -569,17 +573,21 @@ standard signature file.
 Here is a real-world signature example taken from PRONOM, described without
 a signature file's structure:
 
-* [JPEG 1.00][fmt/42 - JPEG 1.00]
-* Position type: Absolute from BOF
-* Offset: 0
-* Value: `FFD8FFE0{2}4A464946000100(00|01|02)`
-* Position type: Absolute from EOF
-* Offset: 0
-* Maximum Offset: 65536
-* Value: FFD9
-* Priority over Raw JPEG Stream (fmt/41)
+|             |                                                      |
+|-------------|------------------------------------------------------|
+|  name       | [JPEG 1.00][fmt/42 - JPEG 1.00]                      |
+|  position   | Absolute from BOF                                    |
+|  offset     | 0                                                    |
+|  value      | `FFD8FFE0{2}4A464946000100(00\|01\|02)`              |
+|  position   | Absolute from EOF                                    |
+|  offset     | 0                                                    |
+|  max offset | 65536                                                |
+|  value      | `FFD9`                                               |
+|  priority over | [Raw JPEG Stream (fmt/41)][fmt/41 - Raw JPEG Stream] |
 
 [fmt/42 - JPEG 1.00]: https://pronom.nationalarchives.gov.uk/fmt/42
+[fmt/41 - Raw JPEG Stream]: https://pronom.nationalarchives.gov.uk/fmt/41
+
 
 And described as a signature file:
 
@@ -616,25 +624,13 @@ the `<File>` description.
 
 #### Container example one
 
-* [SIARD 2.2][fmt/1777 - SIARD 2.2]
-* Position type: Absolute from BOF
-* Offset: 0
-* Value: `FFD8FFE0{2}4A464946000100(00|01|02)`
-* Position type: Absolute from EOF
-* Offset: 0
-* Maximum Offset: 65536
-* Value: FFD9
-* Priority over Raw JPEG Stream (fmt/41)
+|                 |                                   |
+|-----------------|-----------------------------------|
+|  name           | [SIARD 2.2][fmt/1777 - SIARD 2.2] |
+|  container type | zip                               |
+|  path           | `header/siardversion/2.2/`        |
 
 [fmt/1777 - SIARD 2.2]: https://pronom.nationalarchives.gov.uk/fmt/1777
-
-```
-   <Description>SIARD 2.2</Description>
-   <Files>
-    <File>
-     <Path>header/siardversion/2.2/</Path>
-    </File>
-```
 
 Standard signature file with trigger metadata and identification
 metadata for SIARD:
@@ -680,27 +676,19 @@ Container signature file for SIARD:
 
 ### Container example two
 
-* [Excel 5.0/95][fmt/59 - Excel 5.0/95]
-* Position type: Absolute from BOF
-* Offset: 0
-* Value: `FFD8FFE0{2}4A464946000100(00|01|02)`
-* Position type: Absolute from EOF
-* Offset: 0
-* Maximum Offset: 65536
-* Value: FFD9
-* Priority over Raw JPEG Stream (fmt/41)
+|                 |                                       |
+|-----------------|-----------------------------------    |
+|  name           | [Excel 5.0/95][fmt/59 - Excel 5.0/95] |
+|  container type | ole2                                  |
+|  path           | `Book`                                |
+|  byte sequences | yes                                   |
+|  position       | Absolute from BOF                     |
+|  offset         | 0                                     |
+|  value          | `0908*00050500`                       |
+|  priority over  | [OLE2][fmt/111 - OLE2]                |
 
 [fmt/59 - Excel 5.0/95]: https://pronom.nationalarchives.gov.uk/fmt/59
-
-```
-  <File>
-     <Path>Book</Path>
-     <BinarySignatures>
-      <InternalSignatureCollection>
-       <InternalSignature ID="2000">
-        <ByteSequence Reference="BOFoffset" Sequence="0908*00050500"/>
-       </InternalSignature>
-```
+[fmt/111 - OLE2]: https://pronom.nationalarchives.gov.uk/fmt/111
 
 Standard signature file with trigger metadata and identification
 metadata for Microsoft Excel 5.0/95:
@@ -752,38 +740,62 @@ Container signature file for Microsoft Excel 5.0/85:
   <TriggerPuid ContainerType="ZIP" Puid="x-fmt/263"></TriggerPuid>
  </TriggerPuids>
 </ContainerSignatureMapping>
-
 ```
 
 ## Use in DROID
 
 DROID has two directories for signature files under the following location:
 
-USER\_HOME/.droid6
+* `USER\_HOME/.droid6/`
+
 The directories are:
 
-signature\_files
-container\_sigs
+* `signature\_files` for standard signature files.
+* `container\_sigs` for container signature files.
 
-Standard signature files must be placed in signature\_files and container
-signature files must be placed in container\_sigs
+Standard signature files must be placed in `signature\_files` and container
+signature files must be placed in `container\_sigs`.
+
+They can be configured for use from the graphical user interface.
+
+> **NB.** _DROID can also be controlled from the command line but it is
+> better to user the DROID documentation about how to do this.
+> The command line can use relative and absolute import paths
+> using the `-Ns` and `-Nc` flags for standard, and container
+> signature files, respectively._
 
 ## Use in ROY
 
-https://github.com/richardlehane/siegfried/wiki/Building-a-signature-file-with-ROY#pronom-signature-development
+Roy is Siegfreid's comanion tool and allows you to customize the
+signature files you are using. A simple command to add a standard
+and container signature file to the existing defaults is:
 
-roy build extend…
+```bash
+./roy build \
+ -noreports \
+ -extend /path/to/your/signature/file.xml \
+ -extend /path/to/your/container/signature/file.xml
+```
+
+More information is available in the [Siegfried/Roy wiki][[roy-wiki-1]].
+
+[roy-wiki-1]: https://github.com/richardlehane/siegfried/wiki/Building-a-signature-file-with-ROY#pronom-signature-development
 
 ## Signature development utility
 
 The signature development utility makes it easier to create signature
-files by hiding the need to write XML from you.
+files by abstracting away the need to write XML. You can find the utility
+online at [ffdev.info](https://ffdev.info/).
+
+The utility also incorporates an entirely client side build (WASM) of Roy
+and Siegfried so that you can try signatures out in a singular signature
+development environment.
 
 ## Cheatsheet
 
-#### PRONOM terms, basic syntax and data model
+### PRONOM terms, basic syntax and data model
 
-##### Offset markers
+#### Offset markers
 
 **BOF** \= Beginning of File.
 
@@ -791,7 +803,7 @@ files by hiding the need to write XML from you.
 
 **Offset/Max Offset** \= Exact or positional range in which a signature starts
 
-##### Wildcards
+#### Wildcards
 
 **??** \= single wildcard byte, e.g. `AB??C3`
 
@@ -801,40 +813,93 @@ files by hiding the need to write XML from you.
 
 **{n-n}** \= range of wildcard bytes, e.g. `4D{0-12}E4`
 
-##### Byte range
+#### Byte range
 
 **\[hh:hh\]** \= single byte value between range, e.g `[00:FA]`
 
-##### Either/or
+#### Either/or
 
 **(hhhh|hhhh|hh)** \= either/any or these byte values,
 e.g. `(0D|0A|0D0A)`
 
-##### Not
+#### Not
 
 **\[\!hh\]** \= anything except this byte value, e.g. `ABCD[!01]E1`
 
 ## What next?
 
-* federate
-* distributed
-* create
-* implement
+This reference document will hopefully help all its readers and consumers
+to write their own signature files. Hopefully you will find it useful.
+
+Beyond creating single-purpose signature files, you can write tooling
+that implements PRONOM signature file structures which can then be
+reused in tools like DROID/Siegfried/FIDO.
+
+The signature development utility is one example, but there are also
+worked examples writing signature files from resources
+[such as Wikidata][wddroidy-1].
+
+The point of raising these as ideas is that between PRONOM which has
+provided the model and syntax to follow, and tools like DROID and
+Siegfried, the Digital Preservation community has a distributed
+and decentralized resource that can enable the federation of
+registry information and format identification.
+
+Beyond that, PRONOM has opted to model signatures based on
+identifying the broad oncept of file format; it does so by identifying
+unique byte patterns in a bytestream -- you can take this idea further --
+if any unique set of patterns can be identified in a bytestream they
+can be identified using PRONOM syntax and actuated in tools like DROID.
+The easiest rendition of this is to think about identifying file format
+"features", e.g. patterns that describe codec, compression, encryption,
+password protection, and so on. If a feature is encoded consistently
+across all examples of a file format it can be identified. This
+can be a powerful application of PRONOM-like signatures.
+
+So, beyond working on making PRONOM even better, what's next?
+
+Think about:
+
+* creating new identifications for different aspects of a file format, e.g
+file format characteristics.
+* writing your own signature files from different resources and
+federating them.
+* automatically generating signature files from your own tools.
+
+And have a think about what else you might be able to do with this
+technology.
+
+[wddroidy-1]: https://github.com/ffdev-info/wddroidy
 
 ## Searching for a signature
 
-For deeper reading on the signature development process take a look at our
-iPRES workshop,
-[Searching for a Signature a File Format Identification Workshop][search-1].
+For a deeper understanding of the signature development process
+take a look at the iPRES workshop
+[Searching for a Signature: a File Format Identification Workshop][search-1].
 And the workshop's [additional resources][add-1].
 
 [search-1]: https://ffdev-info.github.io/searching-for-a-signature/
 [add-1]: https://ffdev-info.github.io/searching-for-a-signature/additional.html
 
+## Contributing to this guide
+
+All contributions to this low-level guide on PRONOM's syntax and DROID's
+signature files are welcome. If something needs adding, expanding on,
+or clarifying, please do not hesitate to ask, create an issue,
+or create a pull request providing the information
+that can be added to this guide.
+
 ## Glossary
+
+First Term
+: This is the definition of the first term.
+
+First Term
+: This is the definition of the first term.
 
 binary
 bytes
+bytestream
 false-positive / synonym collision
 File format identification tool, e.g. DROID Siegfried, FIDO
 File format signature
@@ -843,7 +908,7 @@ literal
 priority
 puid
 ole2
-regex / regular expression
+regex / regular expression, related, PRONOM regex
 semantics
 syntax
 wildcard
@@ -859,6 +924,13 @@ zip
 the years
 
 ## Informative references
+
+* https://github.com/digital-preservation/droid
+
+* https://github.com/richardlehane/siegfried/wiki
+
+[roy-wiki-1]: https://github.com/richardlehane/siegfried/wiki/Building-a-signature-file-with-ROY#pronom-signature-development
+
 
 * https://exponentialdecay.co.uk/blog/declarative-all-the-way-down-building-pronom-signatures-with-jsonid/
 
