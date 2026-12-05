@@ -2,11 +2,7 @@
 progress:
   - first draft up to `### Standard signature files`
 todo:
-  - five: make use of the term REGEX
-  - six: examples from pronom.nationalarchives.gov.uk where helpful
-  - seven: check for references of ffdev.info.
   - eight: add gzip (and to ffdev.info)
-  - ten: xml lint all xml
 credits:
   - tnafrancesca <45238841+tnafrancesca@users.noreply.github.com>
   - David Clipsham <dclipsham@gmail.com>
@@ -18,12 +14,15 @@ credits:
 # Table of contents
 
 - [Introduction](#introduction)
+- [Background](#background)
 - [Syntax](#syntax)
+- [Semantics](#semantics)
 - [PRONOM syntax](#pronom-syntax)
 - [PRONOM positions](#pronom-positions)
   - [Position examples](#position-examples)
 - [PRONOM semantics](#pronom-semantics)
 - [PRONOM signature files](#pronom-signature-files)
+  - [XML](#xml)
   - [Standard signature files](#standard-signature-files)
   - [Container signature files](#container-signature-files)
 - [Templates for DROID](#templates-for-droid)
@@ -31,16 +30,20 @@ credits:
   - [Container signature files](#container-signature-files)
 - [Worked examples](#worked-examples)
   - [Standard signature example](#standard-signature-example)
-  - [Container signature example](#container-signature-example)
+  - [Container signature examples](#container-signature-examples)
+  - [Container example two](#container-example-two)
+- [Identification workflow](#identification-workflow)
 - [Use in DROID](#use-in-droid)
 - [Use in ROY](#use-in-roy)
 - [Signature development utility](#signature-development-utility)
 - [Cheatsheet](#cheatsheet)
-- [Glossary](#glossary)
+  - [PRONOM terms, basic syntax and data model](#pronom-terms-basic-syntax-and-data-model)
 - [What next?](#what-next)
+- [Searching for a signature](#searching-for-a-signature)
+- [Contributing to this guide](#contributing-to-this-guide)
+- [Glossary](#glossary)
 - [Credits](#credits)
 - [Informative references](#informative-references)
-- [Unused](#unused)
 
 <!-- via: https://luciopaiva.com/markdown-toc/ -->
 
@@ -542,6 +545,10 @@ standard signature file.
    <ByteSequence Reference="BOFoffset" Sequence="D0CF11E0A1B11AE1" MinOffset="0" MaxOffset="0" />
    <ByteSequence Reference="BOFoffset" Sequence="FEFF" MinOffset="0" MaxOffset="20" />
   </InternalSignature>
+  <!-- GZIP (x-fmt/266) byte sequence -->
+  <InternalSignature ID="5" Specificity="Specific">
+   <ByteSequence Reference="BOF" Sequence="1F8B08" MinOffset="0" MaxOffset="0"></ByteSequence>
+  </InternalSignature>
  </InternalSignatureCollection>
  <FileFormatCollection>
   <!-- YOUR SIGNATURE'S METADATA GOES HERE IN A FILE FORMAT BLOCK PUID MATCHING THAT OF THE CONTAINER FILE -->
@@ -561,6 +568,9 @@ standard signature file.
   </FileFormat>
   <FileFormat ID="4" Name="OLE2 Compound Document Format" PUID="fmt/111" Version="" MIMEType="application/octet-stream">
    <InternalSignatureID>4</InternalSignatureID>
+  </FileFormat>
+  <FileFormat ID="5" Name="GZIP" PUID="x-fmt/266" Version="" MIMEType="application/gzip">
+   <InternalSignatureID>5</InternalSignatureID>
   </FileFormat>
  </FileFormatCollection>
 </FFSignatureFile>
@@ -1018,19 +1028,19 @@ PRONOM and its increasing knowledge base over the years.
 
 ## Informative references
 
-| Title  | Reference  |
-|--------|------------|
-| DROID website | [https://github.com/digital-preservation/droid][ref-droid] |
-| Siegfried website | [https://github.com/richardlehane/siegfried][ref-siegfried] |
-| Siegfried wiki | [https://github.com/richardlehane/siegfried/wiki][ref-siegfried-wiki] |
-| Creating DROID compatible signatures form Wikidata | [https://github.com/ffdev-info/wddroidy][ref-wddroidy] |
-| Building PRONOM signatures from JSONID | [https://exponentialdecay.co.uk/blog/declarative-all-the-way-down-building-pronom-signatures-with-jsonid/][ref-jsonid] |
-| Simplifying DROID syntax | [https://exponentialdecay.co.uk/blog/simpledroid-completing-the-circle/][ref-simpledroid] |
-| What is a container signature? | [https://openpreservation.org/blogs/droid-container-signature-files-what-they-are-and-how-to-create-them-a-template-and-an-example-or-few/][ref-container-signature] |
+| Title                                                       | Reference  |
+|-------------------------------------------------------------|------------|
+| DROID website                                               | [https://github.com/digital-preservation/droid][ref-droid] |
+| Siegfried website                                           | [https://github.com/richardlehane/siegfried][ref-siegfried] |
+| Siegfried wiki                                              | [https://github.com/richardlehane/siegfried/wiki][ref-siegfried-wiki] |
+| Creating DROID compatible signatures form Wikidata          | [https://github.com/ffdev-info/wddroidy][ref-wddroidy] |
+| Building PRONOM signatures from JSONID                      | [https://exponentialdecay.co.uk/blog/declarative-all-the-way-down-building-pronom-signatures-with-jsonid/][ref-jsonid] |
+| Simplifying DROID syntax                                    | [https://exponentialdecay.co.uk/blog/simpledroid-completing-the-circle/][ref-simpledroid] |
+| What is a container signature?                              | [https://openpreservation.org/blogs/droid-container-signature-files-what-they-are-and-how-to-create-them-a-template-and-an-example-or-few/][ref-container-signature] |
 | Searching for a signature: a format identification workshop | [https://ffdev-info.github.io/searching-for-a-signature/][ref-searching-signature] |
-| Searching for a signature: PRONOM syntax | [https://ffdev-info.github.io/searching-for-a-signature/005-pronom-syntax.html][ref-pronom-syntax] |
-| Original DROID signature file technical document | [https://www.nationalarchives.gov.uk/aboutapps/fileformat/pdf/automatic_format_identification.pdf][ref-droid-technical] |
-| Unix timestamp generator | [https://www.unixtimestamp.com/][ref-unix-timestamp] |
+| Searching for a signature: PRONOM syntax                    | [https://ffdev-info.github.io/searching-for-a-signature/005-pronom-syntax.html][ref-pronom-syntax] |
+| Original DROID signature file technical document            | [https://www.nationalarchives.gov.uk/aboutapps/fileformat/pdf/automatic_format_identification.pdf][ref-droid-technical] |
+| Unix timestamp generator                                    | [https://www.unixtimestamp.com/][ref-unix-timestamp] |
 
 [ref-droid]: https://github.com/digital-preservation/droid
 [ref-siegfried]: https://github.com/richardlehane/siegfried
