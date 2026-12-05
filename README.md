@@ -285,17 +285,17 @@ detail.
 | Element | `InternalSignatureCollection` | Child of **`FFSignatureFile`**         | A collection of standard signatures as described in PRONOM                                                                                                                                        | Cardinality: 1         |
 | Element | `InternalSignature`           | Child of `InternalSignatureCollection` | Describes sets of sequences specific to a PRONOM record and describes an internal ID to enable a mapping between `InternalSignature` and `FileFormat`                                             | Cardinality: 1 to many |
 | Element | `FileFormatCollection`        | Child of **`FFSignatureFile`**         | A collection of descriptive metadata blocks, for each PUID described in PRONOM that also has a file format extension or a standard signature                                                      | Cardinality: 1         |
-| Element | `FileFormat`                  | Child of `FileFormatCollection`        | Describes format name, PUID, extension. Child elements map this format record to an `InternalSignature`; optionally lists priorities over or under another identifier to prevent falst-positives. | Cardinality: 1 to many |
+| Element | `FileFormat`                  | Child of `FileFormatCollection`        | Describes format name, PUID, extension. Child elements map this format record to an `InternalSignature`; optionally lists priorities over or under another identifier to prevent false-positives. | Cardinality: 1 to many |
 
 Additional elements in the `<FileFormat>` section help tools link metadata
 back to signatures, and provide mechanisms for resolving conflicts which
 are commonly known as false-positives, e.g. a less-precise identification,
-e.g. identifying XML over, or _as well ass_ Scalable Vector Graphics (SVG)
+e.g. identifying XML over, or _as well as_ Scalable Vector Graphics (SVG)
 which is written in XML.
 
 | Type    | Name                                          | Relations                                                                                                                                              | Cardinality                                                                                                                                                                                       |                        |
 |---------|-----------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------|
-| Element | `InternalSignatureID` | Child of `FileFormat` | Conneects file format metadata to internal signatures                                                                                                  | Cardinality: repeatable |
+| Element | `InternalSignatureID` | Child of `FileFormat` | Connects file format metadata to internal signatures                                                                                                  | Cardinality: repeatable |
 | Element | `Extension` | Child of `FileFormat`           | Provides extension metadata about a file format for "extension-only" identification                                                                    | Cardinality: repeatable |
 | Element | `HasPriorityOverFileFormatID`                 | Child of `FileFormat` | Instructs tools to return this identification over another where it has to make a choice, uses `FileFormat ID` to resolve this | Cardinality: repeatable |
 
@@ -340,7 +340,7 @@ In XML this looks as follows:
    <InternalSignatureID>3</InternalSignatureID>
    <Extension>ext</Extension>
    <!-- A priority means that this record is selected by DROID if a file
-    is also moatched to one it has a priority over.
+    is also matched to one it has a priority over.
    -->
    <HasPriorityOverFileFormatID>1</HasPriorityOverFileFormatID>
   </FileFormat>
@@ -380,8 +380,8 @@ In XML this looks as follows:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <ContainerSignatureMapping SchemaVersion="1.0" SignatureVersion="1">
- <!-- Section 1: ContainerSignatures contains qll the information needed
-  to navigate container file structures and identigy files and folders.
+ <!-- Section 1: ContainerSignatures contains all the information needed
+  to navigate container file structures and identify files and folders.
  -->
  <ContainerSignatures>
   <ContainerSignature Id="1" ContainerType="OLE2">
@@ -742,6 +742,28 @@ Container signature file for Microsoft Excel 5.0/85:
 </ContainerSignatureMapping>
 ```
 
+## Identification workflow
+
+Trigger PUIDs in the container signature file allow tools to fork its
+identification workflow between either standard identification and container
+identification. Diagrammatically, this looks as follows.
+
+```mermaid
+flowchart TD
+    input["Input file"] --> identify["Identify Container Object"]
+    identify --> ole2{"OLE2 File (fmt/111)"}
+    ole2 -->|Yes| matchContainer["Match against container signatures"]
+    ole2 -->|No| zip{"ZIP File (x-fmt/263)"}
+    zip -->|Yes| matchContainer
+    zip -->|No| ooxml{"OOXML (fmt/198)"}
+    ooxml -->|Yes| matchContainer
+    ooxml -->|No| matchStandard["Match standard signatures"]
+    matchContainer --> matchC["Match paths (OLE2/ZIP), and/or bytesequences (OLE2/ZIP/GZIP)"]
+    matchStandard --> matchS["Match bytesequences (all other files)"]
+    matchC --> return["Return identification"]
+    matchS --> return
+```
+
 ## Use in DROID
 
 DROID has two directories for signature files under the following location:
@@ -759,14 +781,14 @@ signature files must be placed in `container\_sigs`.
 They can be configured for use from the graphical user interface.
 
 > **NB.** _DROID can also be controlled from the command line but it is
-> better to user the DROID documentation about how to do this.
+> better to use the DROID documentation about how to do this.
 > The command line can use relative and absolute import paths
 > using the `-Ns` and `-Nc` flags for standard, and container
 > signature files, respectively._
 
 ## Use in ROY
 
-Roy is Siegfreid's comanion tool and allows you to customize the
+Roy is Siegfreid's companion tool and allows you to customize the
 signature files you are using. A simple command to add a standard
 and container signature file to the existing defaults is:
 
@@ -777,7 +799,7 @@ and container signature file to the existing defaults is:
  -extend /path/to/your/container/signature/file.xml
 ```
 
-More information is available in the [Siegfried/Roy wiki][[roy-wiki-1]].
+More information is available in the [Siegfried/Roy wiki][roy-wiki-1].
 
 [roy-wiki-1]: https://github.com/richardlehane/siegfried/wiki/Building-a-signature-file-with-ROY#pronom-signature-development
 
@@ -846,7 +868,7 @@ and decentralized resource that can enable the federation of
 registry information and format identification.
 
 Beyond that, PRONOM has opted to model signatures based on
-identifying the broad oncept of file format; it does so by identifying
+identifying the broad concept of file format; it does so by identifying
 unique byte patterns in a bytestream -- you can take this idea further --
 if any unique set of patterns can be identified in a bytestream they
 can be identified using PRONOM syntax and actuated in tools like DROID.
@@ -891,37 +913,108 @@ that can be added to this guide.
 
 ## Glossary
 
-First Term
-: This is the definition of the first term.
+Binary
+: Counting system with all numbers represented using two numbers (Base2)
+i.e. a zero or one. Binary provides a simple mechanism by which all
+information on a computer can be encoded and transmitted.
 
-First Term
-: This is the definition of the first term.
+Bytes
+: 8 binary digits (8-bits) are called a byte. A byte became a unit we
+have understood computers by early on in the standardisation of computing. A
+byte represents 256 values and a single latin character, or
+number can be represented as a byte.
 
-binary
-bytes
-bytestream
-false-positive / synonym collision
+Bytestream
+: A bytestream is any given length of contiguous bytes. A file, end-to-end
+could be considered a bytestream.
+
+False-positive / synonym collision
+: A false-positive is an incorrect identification for something, e.g.
+a an email containing a logo created using Scalable Vector Graphics being
+identified as Scalable Vector Graphics and an email format, where it
+should only resolve to the latter, i.e. an email. **Synonym:** collision.
+
 File format identification tool, e.g. DROID Siegfried, FIDO
+: A file format identification tool has the ability to read digital files
+and understand their structure to determine a file format identification.
+DROID, Siegfried, and FIDO all make use of PRONOM signatures where other
+tools like Linux's File utility have their own structure and syntax.
+
 File format signature
-gzip
-literal
-priority
-puid
-ole2
-regex / regular expression, related, PRONOM regex
-semantics
-syntax
-wildcard
-zip
+: A file format signature is a PRONOM regular expression that describes
+the anticipated byte sequences and variations that describe a specific
+file format, e.g. OLE2 begins with the signature `D0CF11E0`.
+**Synonym:** magic number,
+
+Gzip
+: A compression scheme/file format for singular bytestreams. Other files
+might be distributed as a GZIP file to save space, and to speed-up
+transmission times.
+
+Literal
+:  A fixed constant that appears in an otherwise variable bytestream.
+
+Priority
+: A determination that one thing takes precedence over another, e.g. if
+a file identifies as Scalable Vector Graphics (SVG), AND XML, SVG takes
+priority over XML because it is the more specific file format identification.
+
+PUID
+: "PRONOM unique identifier" (PUID) is an identified given to objects
+identified by PRONOM to make it easier to link to this decentralized
+source of information.
+
+Ole2
+: "Object Link Embedding 2" (OLE2) is a file format designed by Microsoft
+that has features similar to a fully-functional file system. Microsoft
+and some other vendors made it a foundation for their own file formats in
+the 90s, e.g. famously the formats written by the Microsoft Office
+productivity suite.
+
+PRONOM regex
+: A declarative programming language that provides syntax and semantics
+instructing tools like DROID how to match regex instructions within
+a file format's bytestream.
+
+Regex
+: Regular Expressions (regex) are a form of declarative programming
+language that describes how its own structures should match against
+alphanumeric streams of bytes. The language describes sets of characters
+and provides users with the ability to declare variable sequences as
+optional, variable, or even assert that something should not be there.
+ **Related:** PRONOM regular expression, PRONOM regex.
+
+Semantics
+: Describes the meaning of a given set of instructions.
+
+Syntax
+: Defines the set of symbols and rules for combining instructions within
+a programming language to achieve a desired outcome.
+
+Wildcard
+: A symbol or sequence of symbols used to represent an unknown value
+that should appear in a specific position, or an entire set of unknown
+or variable values occupying an unspecified set of positions.
+
+Zip
+: A compression format for a single, or set of files. A zip file is a
+container or "aggregate" that can store information about files and
+directories that can be retrieved and stored on a file system as-was
+compressed originally.
 
 ## Credits
 
-* David
-* Francesca
-* Tyler
+The opportunity to develop this guide came from having worked through
+a lot of the different challenges of signature development in different
+contexts from the PRONOM catch-up calls to developing resources for
+different workshops with the team.
 
-> NB. and everyone else who has contributed to this knowledge resource over
-the years
+A lot of this content is cribbed from some of my own resources, but a lot
+of other's resources as well, so credits go to the PRONOM team and
+honorary team across the years of David, Francesca, and Tyler.
+
+With acknowledgement to everyone else who has contributed to
+PRONOM and its increasing knowledge base over the years.
 
 ## Informative references
 
@@ -929,7 +1022,6 @@ the years
 
 * https://github.com/richardlehane/siegfried/wiki
 
-[roy-wiki-1]: https://github.com/richardlehane/siegfried/wiki/Building-a-signature-file-with-ROY#pronom-signature-development
 
 
 * https://exponentialdecay.co.uk/blog/declarative-all-the-way-down-building-pronom-signatures-with-jsonid/
@@ -951,9 +1043,3 @@ the years
 * http://markdowntable.com/
 
 * https://www.nationalarchives.gov.uk/aboutapps/fileformat/pdf/automatic_format_identification.pdf
-
-<hr>
-
-## Unused
-
-![](./images/flow.png)
