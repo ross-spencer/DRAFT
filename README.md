@@ -1018,28 +1018,28 @@ PRONOM and its increasing knowledge base over the years.
 
 ## Informative references
 
-* https://github.com/digital-preservation/droid
+| Title  | Reference  |
+|--------|------------|
+| DROID website | [https://github.com/digital-preservation/droid][ref-droid] |
+| Siegfried website | [https://github.com/richardlehane/siegfried][ref-siegfried] |
+| Siegfried wiki | [https://github.com/richardlehane/siegfried/wiki][ref-siegfried-wiki] |
+| Creating DROID compatible signatures form Wikidata | [https://github.com/ffdev-info/wddroidy][ref-wddroidy] |
+| Building PRONOM signatures from JSONID | [https://exponentialdecay.co.uk/blog/declarative-all-the-way-down-building-pronom-signatures-with-jsonid/][ref-jsonid] |
+| Simplifying DROID syntax | [https://exponentialdecay.co.uk/blog/simpledroid-completing-the-circle/][ref-simpledroid] |
+| What is a container signature? | [https://openpreservation.org/blogs/droid-container-signature-files-what-they-are-and-how-to-create-them-a-template-and-an-example-or-few/][ref-container-signature] |
+| Searching for a signature: a format identification workshop | [https://ffdev-info.github.io/searching-for-a-signature/][ref-searching-signature] |
+| Searching for a signature: PRONOM syntax | [https://ffdev-info.github.io/searching-for-a-signature/005-pronom-syntax.html][ref-pronom-syntax] |
+| Original DROID signature file technical document | [https://www.nationalarchives.gov.uk/aboutapps/fileformat/pdf/automatic_format_identification.pdf][ref-droid-technical] |
+| Unix timestamp generator | [https://www.unixtimestamp.com/][ref-unix-timestamp] |
 
-* https://github.com/richardlehane/siegfried/wiki
-
-
-
-* https://exponentialdecay.co.uk/blog/declarative-all-the-way-down-building-pronom-signatures-with-jsonid/
-
-* https://openpreservation.org/blogs/droid-container-signature-files-what-they-are-and-how-to-create-them-a-template-and-an-example-or-few/
-
-* https://ffdev-info.github.io/searching-for-a-signature/
-
-* https://www.nationalarchives.gov.uk/aboutapps/fileformat/pdf/automatic_format_identification.pdf
-
-* https://exponentialdecay.co.uk/blog/simpledroid-completing-the-circle/
-
-* https://www.unixtimestamp.com/
-
-* https://github.com/nationalarchives/pronom/issues/88#issuecomment-4421635688 <-- shows simple syntax doesn't use min max
-
-* https://ffdev-info.github.io/searching-for-a-signature/005-pronom-syntax.html
-
-* http://markdowntable.com/
-
-* https://www.nationalarchives.gov.uk/aboutapps/fileformat/pdf/automatic_format_identification.pdf
+[ref-droid]: https://github.com/digital-preservation/droid
+[ref-siegfried]: https://github.com/richardlehane/siegfried
+[ref-siegfried-wiki]: https://github.com/richardlehane/siegfried/wiki
+[ref-wddroidy]: https://github.com/ffdev-info/wddroidy
+[ref-jsonid]: https://exponentialdecay.co.uk/blog/declarative-all-the-way-down-building-pronom-signatures-with-jsonid/
+[ref-simpledroid]: https://exponentialdecay.co.uk/blog/simpledroid-completing-the-circle/
+[ref-container-signature]: https://openpreservation.org/blogs/droid-container-signature-files-what-they-are-and-how-to-create-them-a-template-and-an-example-or-few/
+[ref-searching-signature]: https://ffdev-info.github.io/searching-for-a-signature/
+[ref-pronom-syntax]: https://ffdev-info.github.io/searching-for-a-signature/005-pronom-syntax.html
+[ref-droid-technical]: https://www.nationalarchives.gov.uk/aboutapps/fileformat/pdf/automatic_format_identification.pdf
+[ref-unix-timestamp]: https://www.unixtimestamp.com/
