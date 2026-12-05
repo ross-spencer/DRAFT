@@ -354,7 +354,7 @@ A container signature file's container element is `<ContainerSignatureMapping>`.
 The `<ContainerSignatureMapping>` section contains three additional sections
 which describe:
 
-* A description of container signatures themselves, i.e.folders, files, and
+* A description of container signatures themselves, i.e. folders, files, and
 byte sequences that make up a signature.
 * Metadata about those signatures.
 * And a special section used by tools like DROID to determine what container
@@ -788,7 +788,7 @@ They can be configured for use from the graphical user interface.
 
 ## Use in ROY
 
-Roy is Siegfreid's companion tool and allows you to customize the
+Roy is Siegfried's companion tool and allows you to customize the
 signature files you are using. A simple command to add a standard
 and container signature file to the existing defaults is:
 
@@ -921,7 +921,7 @@ information on a computer can be encoded and transmitted.
 Bytes
 : 8 binary digits (8-bits) are called a byte. A byte became a unit we
 have understood computers by early on in the standardisation of computing. A
-byte represents 256 values and a single latin character, or
+byte represents 256 values and a single Latin character, or
 number can be represented as a byte.
 
 Bytestream
@@ -960,7 +960,7 @@ a file identifies as Scalable Vector Graphics (SVG), AND XML, SVG takes
 priority over XML because it is the more specific file format identification.
 
 PUID
-: "PRONOM unique identifier" (PUID) is an identified given to objects
+: "PRONOM unique identifier" (PUID) is an identifier given to objects
 identified by PRONOM to make it easier to link to this decentralized
 source of information.
 
